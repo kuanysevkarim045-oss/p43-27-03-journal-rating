@@ -3,35 +3,61 @@ using System.Globalization;
 class Program
 {
     // 1) Средний балл команды за все дни (t.Days). Если дней нет — 0.
-    // Пример: 95, 93, 90, 97, 100, 97 → 95,33…
     static double Average(TeamResult t)
     {
-        // TODO: напишите решение здесь
-        return 0;
+        if (t.Days.Length == 0) return 0;
+
+        int sum = 0;
+        foreach (int day in t.Days) sum += day;
+
+        return (double)sum / t.Days.Length;
     }
 
-    // 2) Отсортируйте массив teams прямо на месте: по убыванию среднего балла (Average),
-    //    при равном среднем — по возрастанию номера команды.
-    //    Сортировку напишите сами (например, пузырьком); Array.Sort и LINQ не используйте.
+    // 2) Сортировка на месте: по убыванию среднего, при равенстве — по возрастанию номера.
     static void SortByAverage(TeamResult[] teams)
     {
-        // TODO: напишите решение здесь
+        for (int i = 0; i < teams.Length - 1; i++)
+        {
+            for (int j = 0; j < teams.Length - 1 - i; j++)
+            {
+                double current = Average(teams[j]);
+                double next = Average(teams[j + 1]);
+
+                bool needSwap = current < next ||
+                                (current == next && teams[j].Team > teams[j + 1].Team);
+
+                if (needSwap)
+                {
+                    (teams[j], teams[j + 1]) = (teams[j + 1], teams[j]);
+                }
+            }
+        }
     }
 
-    // 3) Места в рейтинге для уже отсортированного массива: places[i] — место команды teams[i].
-    //    Обычно место = i + 1, но у команд с одинаковым средним место общее,
-    //    а следующая команда получает место по своему номеру в списке.
-    // Пример: средние 95, 90, 90, 85 → места 1, 2, 2, 4
+    // 3) Места в рейтинге: при одинаковом среднем место общее.
     static int[] Places(TeamResult[] teams)
     {
-        // TODO: напишите решение здесь
-        return new int[0];
+        int[] places = new int[teams.Length];
+
+        for (int i = 0; i < teams.Length; i++)
+        {
+            if (i > 0 && Average(teams[i]) == Average(teams[i - 1]))
+            {
+                places[i] = places[i - 1];
+            }
+            else
+            {
+                places[i] = i + 1;
+            }
+        }
+
+        return places;
     }
 
     static void Main()
     {
         Console.OutputEncoding = System.Text.Encoding.UTF8;
-        CultureInfo.CurrentCulture = new CultureInfo("ru-RU"); // дробная часть через запятую
+        CultureInfo.CurrentCulture = new CultureInfo("ru-RU");
 
         TeamResult[] teams = OurGroup.Teams;
 
